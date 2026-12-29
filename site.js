@@ -4,7 +4,7 @@ const projects=[
 ['Parliament House','Motion','Architectural study','house.jpg','An overhead view makes the radial plan visible. The animated model follows the building around the central courtyard, giving the circular façade and inner spaces equal attention.','house.mp4'],
 ['Orbit','Web','React + Tailwind CSS','orbit.jpg','Move tasks between columns, plan deadlines on a calendar and track completion in Reports. I built the board with React and Tailwind CSS. Each visitor gets a separate demo workspace saved in their browser.','orbit/index.html'],
 ['Lawyer’s Diary','Web','Case and hearing management','diary.jpg','A private register for court cases and hearing dates. Choose Open demo diary to explore the app without signing in.','https://lawyersdiary.free.je/?i=1'],
-['College club designs','Graphics','GDG on Campus AITR · CodeSpire 4.0','club/s-01.jpg','Sponsorship, apparel and event graphics','club'],
+['College club designs','Graphics','GDG on Campus AITR · CodeSpire 4.0','club/s-01.jpg','Sponsorship deck and GDG apparel','club'],
 ['Indore Unveiled','Graphics','Magazine · Artwork & co-editing','canva/city-01.jpg','A collaborative 24-page city magazine. Artwork and co-editing by Parth Jakar.','city'],
 ['The Placebo Effect','Decks','Educational presentation · 18 slides','canva/deck-02.jpg','Canva presentation design','deck']
 ];
@@ -13,8 +13,6 @@ const asset=n=>'assets/'+n;
 const club=[
  ['Sponsorship deck','club/sponsor.pdf',Array.from({length:12},(_,i)=>'club/s-'+String(i+1).padStart(2,'0')+'.jpg')],
  ['GDG apparel','club/apparel.pdf',[2,4].map(i=>'club/a-'+i+'.jpg')],
- ['Cloud computing','canva/cloud.png',['canva/cloud.png']],
- ['Team standee','canva/team.png',['canva/team.png']]
 ]
 if(proposal){club[0][2].pop();club.splice(2,1)}
 const publication=(title,id,prefix,count)=>[[title,'https://drive.google.com/file/d/'+id+'/view',Array.from({length:count},(_,i)=>'canva/'+prefix+'-'+String(i+1).padStart(2,'0')+'.jpg')]]
