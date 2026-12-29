@@ -5,18 +5,16 @@ const projects=[
 ['Orbit','Web','React + Tailwind CSS','orbit.jpg','Move tasks between columns, plan deadlines on a calendar and track completion in Reports. I built the board with React and Tailwind CSS. Each visitor gets a separate demo workspace saved in their browser.','orbit/index.html'],
 ['Lawyer’s Diary','Web','Case and hearing management','diary.jpg','A private register for court cases and hearing dates. Choose Open demo diary to explore the app without signing in.','https://lawyersdiary.free.je/?i=1'],
 ['College club designs','Graphics','GDG on Campus AITR · CodeSpire 4.0','club/s-01.jpg','Sponsorship deck and GDG apparel','club'],
-['Indore Unveiled','Graphics','Magazine · Artwork & co-editing','canva/city-01.jpg','A collaborative 24-page city magazine. Artwork and co-editing by Parth Jakar.','city'],
-['The Placebo Effect','Decks','Educational presentation · 18 slides','canva/deck-02.jpg','Canva presentation design','deck']
+['Indore Unveiled','Graphics','Magazine excerpts · Artwork & co-editing','canva/city-01.jpg','A collaborative 24-page city magazine. Artwork and co-editing by Parth Jakar.','city'],
+['The Placebo Effect','Decks','Educational presentation · 10 selected slides','canva/deck-02.jpg','Canva presentation design','deck']
 ];
 const $=s=>document.querySelector(s),stack=$('.stack'),dialog=$('dialog'),reduced=matchMedia('(prefers-reduced-motion: reduce)'),featured=[3,0,4,2,1,6],proposal=document.body.hasAttribute('data-proposal');let dragged=false,index=0,busy=false,start;
 const asset=n=>'assets/'+n;
 const club=[
- ['Sponsorship deck','club/sponsor.pdf',Array.from({length:12},(_,i)=>'club/s-'+String(i+1).padStart(2,'0')+'.jpg')],
- ['GDG apparel','club/apparel.pdf',[2,4].map(i=>'club/a-'+i+'.jpg')],
+ ['Sponsorship deck','club/sponsor.pdf',["club/s-01.jpg", "club/s-02.jpg", "club/s-03.jpg", "club/s-08.jpg", "club/s-09.jpg", "club/s-10.jpg", "club/s-11.jpg", "club/s-12.jpg"]],
+ ['GDG apparel','club/apparel.pdf',['club/a-2.jpg','club/a-4.jpg']]
 ]
-if(proposal){club[0][2].pop();club.splice(2,1)}
-const publication=(title,id,prefix,count)=>[[title,'https://drive.google.com/file/d/'+id+'/view',Array.from({length:count},(_,i)=>'canva/'+prefix+'-'+String(i+1).padStart(2,'0')+'.jpg')]]
-const library={club,city:publication('Indore Unveiled','17-u6KGtY1poUuLL2ebqlBOq5EtbMOta5','city',24),deck:publication('The Placebo Effect','1TtPWfmYt58lhmFHf-WAkMXaBGd_KMctB','deck',18)}
+const library={club,city:[['Indore Unveiled','canva/indore-selected.pdf',["canva/city-01.jpg", "canva/city-03.jpg", "canva/city-06.jpg", "canva/city-07.jpg", "canva/city-09.jpg", "canva/city-10.jpg", "canva/city-11.jpg", "canva/city-12.jpg", "canva/city-13.jpg", "canva/city-14.jpg", "canva/city-15.jpg", "canva/city-17.jpg", "canva/city-18.jpg", "canva/city-19.jpg", "canva/city-20.jpg", "canva/city-21.jpg"]]],deck:[['The Placebo Effect','canva/placebo-selected.pdf',["canva/deck-02.jpg", "canva/deck-04.jpg", "canva/deck-05.jpg", "canva/deck-06.jpg", "canva/deck-08.jpg", "canva/deck-09.jpg", "canva/deck-10.jpg", "canva/deck-13.jpg", "canva/deck-15.jpg", "canva/deck-17.jpg"]]]}
 let collection=club
 let current=-1,book=0,sheet=0,origin
 const anchor=(url,label,download=false)=>'<a class="action" href="'+url+'" '+(download?'download':'')+'>'+label+'</a>'
@@ -65,7 +63,7 @@ function magazine(pages){
   screen.scrollTo(0,0)
  }
  const count=pages.length
- let pos=0,turning=false
+ let pos=1,turning=false
  function side(n,where){
   n=(n+count)%count
   let img=document.createElement('img')
@@ -113,11 +111,11 @@ function magazine(pages){
 }
 
 function showBook(n){
- book=n;sheet=!proposal&&collection===library.deck?1:0
+ book=n;sheet=0
  const [,file,pages]=collection[n]
  $('#tabs').innerHTML=collection.length===1?'':collection.map(([label],i)=>'<button aria-pressed="'+(i===book)+'">'+label+'</button>').join('')
  Array.from($('#tabs').children).forEach((b,i)=>b.onclick=()=>{showBook(i);$('#tabs').children[i].focus()})
- $('#actions').innerHTML=collection!==club?(proposal?'':anchor(file,'Original PDF ↗')):proposal&&n===0?'':anchor(asset(file),'Download '+file.split('.').pop().toUpperCase()+' ↓',true)
+ $('#actions').innerHTML=proposal&&collection!==club?'':anchor(asset(file)+(location.protocol==='file:'?'':'?v=4'),collection===club?'Download PDF ↓':'Download selected pages ↓',true)
  if(collection===library.city)return magazine(pages)
  if(proposal){
   const zoom=document.createElement('button')
@@ -162,7 +160,7 @@ $('#prev').onclick=()=>change(-1);$('#next').onclick=()=>change(1);
 stack.onpointerdown=e=>{dragged=false;start=e.clientX;e.target.setPointerCapture(e.pointerId)};stack.onpointerup=e=>{if(Math.abs(e.clientX-start)>35){dragged=true;change(e.clientX<start?1:-1);if(reduced.matches)e.preventDefault()}};$('.stage').onkeydown=e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){change(e.key==='ArrowRight'?1:-1);$('#next').focus({preventScroll:true})}};
 function render(type){
 let grid=$('#grid');grid.replaceChildren();for(let f of $('#filters').children)f.setAttribute('aria-pressed',f.textContent===type);
-projects.forEach(([name,t,role,img,d,k],i)=>{if(t!==type&&type!=='All')return;let b=document.createElement('button');b.className='tile';b.innerHTML='<div class="pic"><img loading="lazy" alt="" src="'+asset(img)+'" '+(k==='poster'?'style="object-fit:contain"':'')+'></div><strong>'+name+'</strong><small>'+role+'</small>';b.onclick=()=>openProject(i);if(i===5||k==='city'){b.querySelector('.pic').classList.add('clubPic');b.querySelector('.pic').innerHTML=(k==='city'?['canva/city-07.jpg','canva/city-01.jpg','canva/city-12.jpg']:['club/s-04.jpg','club/s-01.jpg','club/s-11.jpg']).map(f=>'<img loading="lazy" alt="" src="'+asset(f)+'">').join('')}
+projects.forEach(([name,t,role,img,d,k],i)=>{if(t!==type&&type!=='All')return;let b=document.createElement('button');b.className='tile';b.innerHTML='<div class="pic"><img loading="lazy" alt="" src="'+asset(img)+'" '+(k==='poster'?'style="object-fit:contain"':'')+'></div><strong>'+name+'</strong><small>'+role+'</small>';b.onclick=()=>openProject(i);if(i===5||k==='city'){b.querySelector('.pic').classList.add('clubPic');b.querySelector('.pic').innerHTML=(k==='city'?['canva/city-07.jpg','canva/city-01.jpg','canva/city-12.jpg']:['club/s-03.jpg','club/s-01.jpg','club/s-11.jpg']).map(f=>'<img loading="lazy" alt="" src="'+asset(f)+'">').join('')}
 b.querySelector('.pic').dataset.action=k.startsWith('https://')?(proposal?'View preview':'Visit website'):k==='city'?'Read magazine':k==='deck'?'View slides':i===5?'Browse collection':t==='Motion'?'Play film':'Open project'
 {
  const covers=['Relay code editor and live preview','Voice memories in the Little Echoes album','3D model of Parliament House','Orbit task board with status columns','Case register in Lawyer’s Diary','CodeSpire sponsorship deck','Indore Unveiled magazine','The Placebo Effect educational slide']
