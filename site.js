@@ -13,7 +13,6 @@ const asset=n=>'assets/'+n;
 const club=[
  ['Sponsorship deck','club/sponsor.pdf',Array.from({length:12},(_,i)=>'club/s-'+String(i+1).padStart(2,'0')+'.jpg')],
  ['GDG apparel','club/apparel.pdf',[2,4].map(i=>'club/a-'+i+'.jpg')],
- ['Event backdrop','club/backdrop.png',['club/backdrop.png']],
  ['Cloud computing','canva/cloud.png',['canva/cloud.png']],
  ['Team standee','canva/team.png',['canva/team.png']]
 ]
