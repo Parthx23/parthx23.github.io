@@ -169,11 +169,39 @@ b.querySelector('.pic').dataset.action=k.startsWith('https://')?(proposal?'View 
  b.setAttribute('aria-label',name+', '+role+'. '+action)
  b.setAttribute('aria-haspopup','dialog')
 }
-if(i===6||i===7)grid.insertBefore(b,grid.children[3]||null);else if(i===5)grid.insertBefore(b,grid.children[1]||null);else grid.append(b)});$('sup').textContent='('+grid.children.length+')';if(proposal){
+if(i===6||i===7)grid.insertBefore(b,grid.children[3]||null);else if(i===5)grid.insertBefore(b,grid.children[1]||null);else grid.append(b)})
+let total=grid.children.length
+document.querySelectorAll('.builds').forEach(section=>{
+ section.hidden=!['All','Web',section.dataset.group].includes(type)
+ if(!section.hidden)total+=section.querySelectorAll('.buildLink').length
+})
+$('sup').textContent='('+total+')';if(proposal){
  const count=grid.children.length
  $('sup').setAttribute('aria-label',type+', '+count+(count===1?' project':' projects'))
 }}
-for(let t of ['All','Web','Decks','Graphics','Motion']){let f=document.createElement('button');f.textContent=t;f.onclick=()=>render(t);$('#filters').append(f)}
+const groups=Array.from(document.querySelectorAll('.builds'),s=>s.dataset.group)
+document.querySelectorAll('.buildLink').forEach(link=>{
+ link.onclick=e=>{
+  if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return
+  e.preventDefault()
+  origin=link
+  collection=null
+  const title=link.querySelector('strong').textContent
+  $('article').innerHTML='<div class="bar"><div><small></small><h2 id="name"></h2></div><div id="actions"></div></div><div id="screen"></div><div id="bottom"></div>'
+  $('#name').textContent=title
+  $('.bar small').textContent=link.querySelector('small').textContent
+  $('#actions').innerHTML=anchor(link.href,'Full page ↗')
+  $('#bottom').textContent=link.querySelector('p').textContent
+  const demo=document.createElement('iframe')
+  demo.title=title
+  demo.referrerPolicy='no-referrer'
+  demo.src=link.href
+  $('#screen').append(demo)
+  dialog.showModal()
+  if(!reduced.matches)dialog.animate([{opacity:0,transform:'translateY(20px)'},{opacity:1,transform:'translateY(0)'}],{duration:260,easing:'ease-out'})
+ }
+})
+for(let t of ['All','Web',...groups,'Decks','Graphics','Motion']){let f=document.createElement('button');f.textContent=t;f.onclick=()=>render(t);$('#filters').append(f)}
 // Local file viewers can open PDFs directly even with a download attribute.
 if(proposal && location.protocol==='file:'){
  for(const link of document.querySelectorAll('.downloads a')){
