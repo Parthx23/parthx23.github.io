@@ -190,13 +190,39 @@ document.querySelectorAll('.buildLink').forEach(link=>{
   $('article').innerHTML='<div class="bar"><div><small></small><h2 id="name"></h2></div><div id="actions"></div></div><div id="screen"></div><div id="bottom"></div>'
   $('#name').textContent=title
   $('.bar small').textContent=link.querySelector('small').textContent
-  $('#actions').innerHTML=anchor(link.href,'Full page ↗')
+  const actions=[...link.parentElement.querySelectorAll('.projectAction')]
+  const key=link.dataset.id
+  const screen=$('#screen')
   $('#bottom').textContent=link.querySelector('p').textContent
-  const demo=document.createElement('iframe')
-  demo.title=title
-  demo.referrerPolicy='no-referrer'
-  demo.src=link.href
-  $('#screen').append(demo)
+  function loadView(n){
+   const demo=document.createElement('iframe')
+   demo.title=title+' '+actions[n].textContent
+   demo.referrerPolicy='no-referrer'
+   demo.src=actions[n].href
+   screen.replaceChildren(demo)
+   $('#actions').innerHTML=anchor(demo.src,'Full page ↗')+(key==='flow'?anchor(actions[1].href,'GitHub ↗'):'')
+   document.querySelectorAll('#tabs button').forEach((b,j)=>b.setAttribute('aria-pressed',n===j))
+  }
+  if(key==='safe'||key==='flow'){
+   if(key==='safe'){
+    const tabs=document.createElement('div')
+    tabs.id='tabs'
+    screen.before(tabs)
+    actions.forEach((a,j)=>{
+     const btn=document.createElement('button')
+     btn.textContent=a.textContent.replace(' ↗','')
+     btn.onclick=()=>loadView(j)
+     tabs.append(btn)
+    })
+   }
+   loadView(0)
+  }else{
+   const img=link.querySelector('img').cloneNode()
+   img.loading='eager'
+   screen.className='projectStill'
+   screen.append(img)
+   $('#actions').innerHTML=anchor(actions[0].href,'View repository ↗')+anchor(img.src,'Full image ↗')
+  }
   dialog.showModal()
   if(!reduced.matches)dialog.animate([{opacity:0,transform:'translateY(20px)'},{opacity:1,transform:'translateY(0)'}],{duration:260,easing:'ease-out'})
  }
