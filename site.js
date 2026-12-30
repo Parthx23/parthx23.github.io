@@ -221,7 +221,27 @@ document.querySelectorAll('.buildLink').forEach(link=>{
    img.loading='eager'
    screen.className='projectStill'
    screen.append(img)
-   $('#actions').innerHTML=anchor(actions[0].href,'View repository ↗')+anchor(img.src,'Full image ↗')
+   const shots=[[img.src,'Network map'],['assets/projects/satya-wallet.png','Wallet trace'],['assets/projects/satya-login.png','Sign-in']]
+   const showShot=n=>{
+    if(key==='satya'){
+     img.src=shots[n][0]
+     img.alt=title+' · '+shots[n][1]
+     document.querySelectorAll('#tabs button').forEach((button,j)=>button.setAttribute('aria-pressed',j===n))
+    }
+    $('#actions').innerHTML=anchor(actions[0].href,'View repository ↗')+anchor(img.src,'Full image ↗')
+   }
+   if(key==='satya'){
+    const tabs=document.createElement('div')
+    tabs.id='tabs'
+    screen.before(tabs)
+    shots.forEach(([,label],j)=>{
+     const button=document.createElement('button')
+     button.textContent=label
+     button.onclick=()=>showShot(j)
+     tabs.append(button)
+    })
+   }
+   showShot(0)
   }
   dialog.showModal()
   if(!reduced.matches)dialog.animate([{opacity:0,transform:'translateY(20px)'},{opacity:1,transform:'translateY(0)'}],{duration:260,easing:'ease-out'})
